@@ -19,7 +19,7 @@ env:
 
 jobs:
   release-xcframework:
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
     # Each dependency's Xcode "Configure" build phase runs autoreconf/configure
