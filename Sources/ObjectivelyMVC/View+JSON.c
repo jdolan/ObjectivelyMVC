@@ -44,7 +44,8 @@ static void bindCharacters(const Inlet *inlet, ident obj) {
     free(*dest);
   }
 
-  *dest = strdup(cast(String, obj)->chars);
+  // an empty String has no characters at all
+  *dest = strdup(cast(String, obj)->chars ?: "");
 }
 
 /**
