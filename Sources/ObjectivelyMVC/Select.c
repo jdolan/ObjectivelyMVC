@@ -362,11 +362,13 @@ static void removeOption(Select *self, Option *option) {
     $(self->options, removeObject, option);
     $((View *) self->stackView, removeSubview, (View *) option);
 
+    // as addOption does, the first option is shown selected, not chosen: selectOption is what a
+    // subclass extends to act on a choice, and removing options is not one
     if (self->control.selection == ControlSelectionSingle) {
       if ($(self, selectedOption) == NULL) {
         Option *first_option = $((Array *) self->options, firstObject);
         if (first_option) {
-          $(self, selectOption, first_option);
+          $(first_option, setSelected, true);
         }
       }
     }
