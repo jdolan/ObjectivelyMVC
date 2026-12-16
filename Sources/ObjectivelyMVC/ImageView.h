@@ -96,6 +96,12 @@ struct ImageView {
   SDL_Rect region;
 
   /**
+   * @brief The turn of the image, in degrees clockwise about its frame's center, as an icon of a
+   * heading is turned. Set from code, and not styled; a turned image is drawn square-cornered.
+   */
+  float rotation;
+
+  /**
    * @brief True to upload the image with mipmaps, so that it does not shimmer when it is drawn
    * much smaller than it is, as a large image zoomed out is. Bound from JSON as `mipmaps`.
    */

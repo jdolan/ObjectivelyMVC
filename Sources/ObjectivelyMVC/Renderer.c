@@ -519,6 +519,45 @@ static void drawTextureRegion(const Renderer *self, Texture *texture, const SDL_
 }
 
 /**
+ * @fn void Renderer::drawTextureRegionRotated(const Renderer *self, Texture *texture, const SDL_Rect *src, const SDL_FRect *dest, float degrees, const SDL_Color *color)
+ * @memberof Renderer
+ */
+static void drawTextureRegionRotated(const Renderer *self, Texture *texture, const SDL_Rect *src, const SDL_FRect *dest, float degrees, const SDL_Color *color) {
+
+  assert(dest);
+
+  const SDL_FRect uv = textureRegion(texture, src);
+
+  const float u1 = uv.x,         v1 = uv.y;
+  const float u2 = uv.x + uv.w,  v2 = uv.y + uv.h;
+
+  // the corners about the center, turned clockwise, which is the screen's way with y down
+  const float cx = dest->x + dest->w * .5f, cy = dest->y + dest->h * .5f;
+  const float hw = dest->w * .5f, hh = dest->h * .5f;
+
+  const float radians = float_radians(degrees);
+  const float c = cosf(radians), s = sinf(radians);
+
+  float x[4], y[4];
+  const float dx[4] = { -hw, hw, hw, -hw }, dy[4] = { -hh, -hh, hh, hh };
+  for (int i = 0; i < 4; i++) {
+    x[i] = cx + dx[i] * c - dy[i] * s;
+    y[i] = cy + dx[i] * s + dy[i] * c;
+  }
+
+  const MVC_Vertex verts[6] = {
+    { { { x[0], y[0] } }, { { u1, v1 } }, { 0 } },
+    { { { x[1], y[1] } }, { { u2, v1 } }, { 0 } },
+    { { { x[3], y[3] } }, { { u1, v2 } }, { 0 } },
+    { { { x[1], y[1] } }, { { u2, v1 } }, { 0 } },
+    { { { x[2], y[2] } }, { { u2, v2 } }, { 0 } },
+    { { { x[3], y[3] } }, { { u1, v2 } }, { 0 } },
+  };
+
+  $(self, pushDrawArrays, verts, 6, texture, color);
+}
+
+/**
  * @fn void Renderer::drawView(Renderer *self, View *view)
  * @memberof Renderer
  */
@@ -872,6 +911,7 @@ static void initialize(Class *clazz) {
   ((RendererInterface *) clazz->interface)->drawRoundedTextureRegion = drawRoundedTextureRegion;
   ((RendererInterface *) clazz->interface)->drawTexture = drawTexture;
   ((RendererInterface *) clazz->interface)->drawTextureRegion = drawTextureRegion;
+  ((RendererInterface *) clazz->interface)->drawTextureRegionRotated = drawTextureRegionRotated;
   ((RendererInterface *) clazz->interface)->drawView = drawView;
   ((RendererInterface *) clazz->interface)->endFrame = endFrame;
   ((RendererInterface *) clazz->interface)->initWithDevice = initWithDevice;

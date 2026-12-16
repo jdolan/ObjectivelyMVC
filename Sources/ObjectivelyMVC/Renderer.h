@@ -377,6 +377,22 @@ struct RendererInterface {
   void (*drawTextureRegion)(const Renderer *self, Texture *texture, const SDL_Rect *src, const SDL_FRect *dest, const SDL_Color *color);
 
   /**
+   * @fn void Renderer::drawTextureRegionRotated(const Renderer *self, Texture *texture, const SDL_Rect *src, const SDL_FRect *dest, float degrees, const SDL_Color *color)
+   * @brief Records a region of a texture as a quad in the given destination rectangle, turned
+   * about its center.
+   * @details As Renderer::drawTextureRegion, but the quad is turned `degrees` clockwise on the
+   * screen, as an icon of a heading is.
+   * @param self The Renderer.
+   * @param texture The Texture to sample.
+   * @param src The region of `texture` to sample, in texels, or `NULL` for all of it.
+   * @param dest The destination rectangle in logical screen coordinates, before it is turned.
+   * @param degrees The turn, clockwise.
+   * @param color The color multiplier (use `&Colors.White` for no tint).
+   * @memberof Renderer
+   */
+  void (*drawTextureRegionRotated)(const Renderer *self, Texture *texture, const SDL_Rect *src, const SDL_FRect *dest, float degrees, const SDL_Color *color);
+
+  /**
    * @fn void Renderer::drawView(Renderer *self, View *view)
    * @brief Sets the clipping frame and invokes View::render for the given View.
    * @details A View whose View::clippingFrame is empty is culled. Otherwise the scissor is set

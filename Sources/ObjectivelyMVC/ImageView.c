@@ -216,7 +216,9 @@ static void render(View *self, Renderer *renderer) {
     SDL_FRect frect;
     SDL_RectToFRect(&frame, &frect);
 
-    if (self->borderRadius > 0) {
+    if (this->rotation != 0.f) {
+      $(renderer, drawTextureRegionRotated, texture, src, &frect, this->rotation, &this->color);
+    } else if (self->borderRadius > 0) {
       $(renderer, drawRoundedTextureRegion, texture, src, &frect, self->borderRadius, &this->color);
     } else {
       $(renderer, drawTextureRegion, texture, src, &frect, &this->color);
