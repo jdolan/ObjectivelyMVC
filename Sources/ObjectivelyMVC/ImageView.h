@@ -87,6 +87,19 @@ struct ImageView {
    * no image set, to present a Texture the caller owns and updates, such as a Framebuffer's.
    */
   Texture *texture;
+
+  /**
+   * @brief The region of the image to draw, in its pixels, from its top left; or, empty, the whole.
+   * @details A region scaled to the frame pans and zooms across an image larger than the view,
+   * such as a map. It is set from code, and not styled.
+   */
+  SDL_Rect region;
+
+  /**
+   * @brief True to upload the image with mipmaps, so that it does not shimmer when it is drawn
+   * much smaller than it is, as a large image zoomed out is. Bound from JSON as `mipmaps`.
+   */
+  bool mipmaps;
 };
 
 /**

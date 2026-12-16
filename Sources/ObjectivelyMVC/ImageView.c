@@ -110,7 +110,8 @@ static void awakeWithDictionary(View *self, const Dictionary *dictionary) {
     MakeInlet("blend.src", InletTypeEnum, &this->blend.src, (ident) SDLGPUBlendFactorNames),
     MakeInlet("blend.dst", InletTypeEnum, &this->blend.dst, (ident) SDLGPUBlendFactorNames),
     MakeInlet("color", InletTypeColor, &this->color, NULL),
-    MakeInlet("image", InletTypeCharacters, &this->imageName, NULL)
+    MakeInlet("image", InletTypeCharacters, &this->imageName, NULL),
+    MakeInlet("mipmaps", InletTypeBool, &this->mipmaps, NULL)
   );
 
   $(self, bind, inlets, dictionary);
@@ -179,15 +180,28 @@ static void render(View *self, Renderer *renderer) {
         texture = $(atlasImage->atlas, texture, renderer->device);
         region = atlasImage->rect;
         src = &region;
+
+        // a region of an atlas image is within the image's own rect
+        if (this->region.w > 0 && this->region.h > 0) {
+          region.x += this->region.x;
+          region.y += this->region.y;
+          region.w = this->region.w;
+          region.h = this->region.h;
+        }
       }
 
     } else {
       if (this->texture == NULL) {
         this->texture = $(renderer->device, createTextureFromSurface,
-          this->image->surface, SDL_GPU_TEXTUREUSAGE_SAMPLER, false);
+          this->image->surface, SDL_GPU_TEXTUREUSAGE_SAMPLER, this->mipmaps);
         assert(this->texture);
       }
       texture = this->texture;
+
+      if (this->region.w > 0 && this->region.h > 0) {
+        region = this->region;
+        src = &region;
+      }
     }
   } else {
     texture = this->texture;
