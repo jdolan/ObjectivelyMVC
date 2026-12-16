@@ -114,6 +114,8 @@ static void beginFrameWith(Renderer *self, CommandBuffer *commands, Framebuffer 
   self->commands = commands;
   self->framebuffer = framebuffer;
 
+  self->alpha = 1.f;
+
   $(self->vertices, removeAll);
   $(self->drawArrays, removeAll);
 
@@ -679,6 +681,8 @@ static Renderer *initWithDevice(Renderer *self, RenderDevice *device) {
 
   self = (Renderer *) super(Object, self, init);
   if (self) {
+    self->alpha = 1.f;
+
     self->device = retain(device);
     assert(self->device);
 
@@ -718,6 +722,9 @@ static void pushDrawArrays(const Renderer *self, const MVC_Vertex *verts, size_t
     out[i] = verts[i];
     if (color) {
       out[i].color = *color;
+    }
+    if (self->alpha < 1.f) {
+      out[i].color.a = (Uint8) (out[i].color.a * self->alpha + .5f);
     }
   }
 

@@ -781,9 +781,14 @@ static void draw(View *self, Renderer *renderer) {
 
   if (self->visibility != ViewVisibilityHidden) {
 
+    const float alpha = renderer->alpha;
+    renderer->alpha *= clamp(self->alpha, 0.f, 1.f);
+
     $(renderer, drawView, self);
 
     $(self, enumerateSubviews, _draw, renderer);
+
+    renderer->alpha = alpha;
   }
 }
 
@@ -1052,6 +1057,8 @@ static View *initWithFrame(View *self, const SDL_Rect *frame) {
     if (frame) {
       self->frame = *frame;
     }
+
+    self->alpha = 1.f;
 
     self->classNames = $$(Set, setWithCapacity, 0);
     assert(self->classNames);

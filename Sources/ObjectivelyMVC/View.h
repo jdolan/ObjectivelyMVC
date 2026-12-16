@@ -242,6 +242,13 @@ struct View {
   ViewAlignment alignment;
 
   /**
+   * @brief The opacity of this View and its subviews, from `0` to `1` (the default), by which
+   * their drawing is multiplied, and multiplied again by each of their own.
+   * @remarks It is a value of the model, as Slider::value is, and no stylesheet sets it.
+   */
+  float alpha;
+
+  /**
    * @brief The ViewAutoresizing bitmask.
    * @styled
    */

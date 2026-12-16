@@ -86,6 +86,12 @@ struct Renderer {
   RendererInterface *interface[0];
 
   /**
+   * @brief The opacity that drawing is multiplied by: while a View is drawn, the product of its
+   * View::alpha and those of its superviews. It is `1` at the start of each frame.
+   */
+  float alpha;
+
+  /**
    * @brief The current frame command buffer (valid between beginFrame and endFrame).
    * @private
    */
