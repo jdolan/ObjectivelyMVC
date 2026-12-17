@@ -279,7 +279,7 @@ static bool autocomplete(TextView *self, int step, const ImageAtlas *icons) {
     }
 
     const String *completion = $(self->completions, objectAtIndex, self->completion);
-    replacePrefix(self, completion->chars ?: "");
+    replacePrefix(self, completion->chars);
     return true;
   }
 
@@ -288,7 +288,7 @@ static bool autocomplete(TextView *self, int step, const ImageAtlas *icons) {
   }
 
   String *prefix = $(self->attributedText, substring, (Range) { .length = self->position });
-  Array *completions = self->delegate.completionsForPrefix(self, prefix->chars ?: "");
+  Array *completions = self->delegate.completionsForPrefix(self, prefix->chars);
 
   bool didComplete = false;
 
@@ -327,10 +327,10 @@ static bool autocomplete(TextView *self, int step, const ImageAtlas *icons) {
       self->completion = step > 0 ? 0 : count - 1;
 
       const String *completion = $(completions, objectAtIndex, self->completion);
-      replacePrefix(self, completion->chars ?: "");
+      replacePrefix(self, completion->chars);
       didComplete = true;
-    } else if (strcmp(first->chars ?: "", prefix->chars ?: "")) {
-      replacePrefix(self, first->chars ?: "");
+    } else if (strcmp(first->chars, prefix->chars)) {
+      replacePrefix(self, first->chars);
       didComplete = true;
     }
 
@@ -566,7 +566,7 @@ static TextView *initWithFrame(TextView *self, const SDL_Rect *frame) {
  */
 static void setAttributedText(TextView *self, const char *attributedText) {
 
-  if (strcmp(self->attributedText->chars ?: "", attributedText ?: "")) {
+  if (strcmp(self->attributedText->chars, attributedText ?: "")) {
 
     $(self->attributedText, setCharacters, attributedText);
 

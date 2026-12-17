@@ -69,7 +69,7 @@ static void keyDown(TextView *textView, SDL_Keycode key, SDL_Keymod mod) {
 }
 
 static const char *text(const TextView *textView) {
-  return textView->attributedText->chars ?: "";
+  return textView->attributedText->chars;
 }
 
 static int endedEditing;

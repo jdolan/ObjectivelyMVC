@@ -52,8 +52,8 @@ AM_CONDITIONAL([MINGW], [test "x$HOST_NAME" = "xMINGW"])
 AM_CONDITIONAL([LINUX], [test "x$HOST_NAME" = "xLINUX"])
 
 PKG_CHECK_MODULES([CHECK], [check >= 0.9.4])
-PKG_CHECK_MODULES([OBJECTIVELYGPU], [ObjectivelyGPU >= 2.2.0])
-PKG_CHECK_MODULES([OBJECTIVELY], [Objectively >= 2.2.0])
+PKG_CHECK_MODULES([OBJECTIVELYGPU], [ObjectivelyGPU >= 2.2.12])
+PKG_CHECK_MODULES([OBJECTIVELY], [Objectively >= 2.5.1])
 PKG_CHECK_MODULES([SDL3], [sdl3 >= 3.2.0 sdl3-image sdl3-ttf])
 
 AC_SUBST(SDL3_DLL_LIBS, $(echo $SDL3_LIBS | sed 's/-lmingw32//; s/-lSDL3main//'))
