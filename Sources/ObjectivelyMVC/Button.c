@@ -93,8 +93,12 @@ static bool captureEvent(Control *self, const SDL_Event *event) {
   if (event->type == SDL_EVENT_MOUSE_BUTTON_UP) {
     $(view, resignKeyResponder);
 
+    // a click is a press and a release on the button: a release whose press began elsewhere, such
+    // as on a view that has since gone, or outside the window, is not one
+    const bool pressed = self->state & ControlStateHighlighted;
+
     self->state &= ~ControlStateHighlighted;
-    if (didReceiveEvent) {
+    if (pressed && didReceiveEvent) {
       if (event->button.clicks) {
         if (this->delegate.didClick) {
           this->delegate.didClick(this);

@@ -295,10 +295,14 @@ START_TEST(selectMenuKeepsAnchorAcrossThemeAndLayout) {
   const int x = frame.x + select->control.view.padding.left;
   const int y = frame.y + select->control.view.padding.top;
 
+  // a bare release no longer opens a Select, and a press needs a window, which this test has not
   const SDL_Event up = { .button = {
     .type = SDL_EVENT_MOUSE_BUTTON_UP, .button = SDL_BUTTON_LEFT, .x = x + 1, .y = y + 1
   } };
-  ck_assert($((View *) select, respondToEvent, &up));
+  $((View *) select, respondToEvent, &up);
+  ck_assert(!$((Control *) select, isHighlighted));
+  const SDL_Event open = { .key = { .type = SDL_EVENT_KEY_DOWN, .key = SDLK_RETURN } };
+  ck_assert($((View *) select, respondToEvent, &open));
   $(root, applyThemeIfNeeded, theme);
   $(root, layoutIfNeeded);
   View *menu = (View *) select->stackView;

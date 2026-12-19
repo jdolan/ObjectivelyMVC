@@ -132,6 +132,12 @@ static SDL_Size sizeThatFits(const View *self) {
 #pragma mark - Control
 
 /**
+ * @brief The closed Select that the last mouse press fell on, which its release opens. There is one
+ * pointer, so one press at a time; it is only ever compared, never dereferenced.
+ */
+static const Select *pressed;
+
+/**
  * @see Control::captureEvent(Control *, const SDL_Event *)
  */
 static bool captureEvent(Control *self, const SDL_Event *event) {
@@ -145,9 +151,14 @@ static bool captureEvent(Control *self, const SDL_Event *event) {
       $((View *) self, becomeTouchResponder);
       return true;
     }
+
+    pressed = $((View *) self, didReceiveEvent, event) ? this : NULL;
   }
 
   if (event->type == SDL_EVENT_MOUSE_BUTTON_UP) {
+    const bool wasPressed = pressed == this;
+    pressed = NULL;
+
     if (self->state & ControlStateHighlighted) {
       self->state &= ~ControlStateHighlighted;
 
@@ -162,7 +173,8 @@ static bool captureEvent(Control *self, const SDL_Event *event) {
           return true;
         }
       }
-    } else {
+    } else if (wasPressed) {
+      // it opens on a press and a release on it, not on a release whose press began elsewhere
       self->state |= ControlStateHighlighted;
       return true;
     }
