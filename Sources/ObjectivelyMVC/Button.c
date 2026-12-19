@@ -73,6 +73,14 @@ static View *init(View *self) {
 #pragma mark - Control
 
 /**
+ * @brief The Button that the last mouse press fell on, which its release clicks. There is one pointer,
+ * so one press at a time; it is only ever compared, never dereferenced. The highlight can not serve:
+ * resigning the key responder clears it, as the release itself does, and the window controller does as
+ * a press lands on another view.
+ */
+static const Button *pressed;
+
+/**
  * @see Control::captureEvent(Control *, const SDL_Event *)
  */
 static bool captureEvent(Control *self, const SDL_Event *event) {
@@ -87,18 +95,21 @@ static bool captureEvent(Control *self, const SDL_Event *event) {
     if (didReceiveEvent) {
       self->state |= ControlStateHighlighted;
     }
+    pressed = didReceiveEvent ? this : NULL;
     return true;
   }
 
   if (event->type == SDL_EVENT_MOUSE_BUTTON_UP) {
-    $(view, resignKeyResponder);
 
     // a click is a press and a release on the button: a release whose press began elsewhere, such
     // as on a view that has since gone, or outside the window, is not one
-    const bool pressed = self->state & ControlStateHighlighted;
+    const bool wasPressed = pressed == this;
+    pressed = NULL;
+
+    $(view, resignKeyResponder);
 
     self->state &= ~ControlStateHighlighted;
-    if (pressed && didReceiveEvent) {
+    if (wasPressed && didReceiveEvent) {
       if (event->button.clicks) {
         if (this->delegate.didClick) {
           this->delegate.didClick(this);

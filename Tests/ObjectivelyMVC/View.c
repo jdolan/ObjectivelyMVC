@@ -270,6 +270,57 @@ START_TEST(panelResizesAndReleasesItsGesture) {
   release(theme);
 } END_TEST
 
+static int buttonClicks;
+
+static void buttonDidClick(Button *button) {
+  buttonClicks++;
+}
+
+START_TEST(buttonClicksOnlyOnItsOwnPress) {
+  Theme *theme = $(alloc(Theme), init);
+  View *root = $$(View, viewWithCharacters,
+    "{ \"style\": { \"width\": 800, \"height\": 600 }, \"subviews\": ["
+    "{ \"class\": \"Button\", \"identifier\": \"button\" }] }", NULL);
+  Button *button = (Button *) $(root, descendantWithIdentifier, "button");
+  button->delegate.didClick = buttonDidClick;
+  $(root, applyThemeIfNeeded, theme);
+  $(root, layoutIfNeeded);
+
+  const SDL_Rect frame = $((View *) button, renderFrame);
+  const int x = frame.x + frame.w / 2, y = frame.y + frame.h / 2;
+
+  const SDL_Event down = { .button = {
+    .type = SDL_EVENT_MOUSE_BUTTON_DOWN, .button = SDL_BUTTON_LEFT, .clicks = 1, .x = x, .y = y
+  } };
+  const SDL_Event up = { .button = {
+    .type = SDL_EVENT_MOUSE_BUTTON_UP, .button = SDL_BUTTON_LEFT, .clicks = 1, .x = x, .y = y
+  } };
+  const SDL_Event downElsewhere = { .button = {
+    .type = SDL_EVENT_MOUSE_BUTTON_DOWN, .button = SDL_BUTTON_LEFT, .clicks = 1,
+    .x = frame.x + frame.w + 50, .y = frame.y + frame.h + 50
+  } };
+
+  buttonClicks = 0;
+
+  // a press and a release on the button click it, though the release resigns the key responder,
+  // which clears the highlight that the press set
+  $((View *) button, respondToEvent, &down);
+  $((View *) button, respondToEvent, &up);
+  ck_assert_int_eq(1, buttonClicks);
+
+  // a bare release, whose press fell on no view, does not
+  $((View *) button, respondToEvent, &up);
+  ck_assert_int_eq(1, buttonClicks);
+
+  // nor does a release whose press fell beside the button
+  $((View *) button, respondToEvent, &downElsewhere);
+  $((View *) button, respondToEvent, &up);
+  ck_assert_int_eq(1, buttonClicks);
+
+  release(root);
+  release(theme);
+} END_TEST
+
 START_TEST(selectMenuKeepsAnchorAcrossThemeAndLayout) {
   Theme *theme = $(alloc(Theme), init);
   View *root = $$(View, viewWithCharacters,
@@ -902,6 +953,7 @@ START_TEST(sliderLabelsRebindAndKeepTrackWidth) {
 int main(int argc, char **argv) {
 
   TCase *tcase = tcase_create("View");
+  tcase_add_test(tcase, buttonClicksOnlyOnItsOwnPress);
   tcase_add_test(tcase, eventConsumptionBubblesAndStops);
   tcase_add_test(tcase, disabledControlSkipsInteractionAndBubbles);
   tcase_add_test(tcase, eventCallbackMayReleaseControl);
