@@ -862,6 +862,72 @@ START_TEST(styledVisibilityRelaysOutSuperview) {
 
 } END_TEST
 
+/**
+ * @brief The items of collectionViewHitsTheItemLaidOutAtAPoint.
+ */
+static size_t collectionNumberOfItems(const CollectionView *collectionView) {
+  return 8;
+}
+
+static CollectionItemView *collectionItemForObjectAtIndexPath(const CollectionView *collectionView,
+                                                             const IndexPath *indexPath) {
+  return $(alloc(CollectionItemView), initWithFrame, NULL);
+}
+
+START_TEST(collectionViewHitsTheItemLaidOutAtAPoint) {
+
+  // four items of 222 and the three spacings of 8 between them fill 912 of 916, which a hit test
+  // that counted each item with its spacing took for three columns, and so it gave a click on the
+  // second row the item before the one clicked
+
+  Theme *theme = $(alloc(Theme), init);
+  View *root = $$(View, viewWithCharacters,
+    "{ \"style\": { \"width\": 916, \"height\": 600 }, \"subviews\": ["
+    "{ \"class\": \"CollectionView\", \"identifier\": \"collection\", \"style\": {"
+    " \"autoresizing-mask\": \"fill\", \"padding\": [0, 0, 0, 0],"
+    " \"item-size\": [222, 125], \"item-spacing\": [8, 8] } }] }", NULL);
+
+  CollectionView *collectionView = (CollectionView *) $(root, descendantWithIdentifier, "collection");
+  ck_assert_ptr_nonnull(collectionView);
+
+  collectionView->dataSource.numberOfItems = collectionNumberOfItems;
+  collectionView->delegate.itemForObjectAtIndexPath = collectionItemForObjectAtIndexPath;
+  $(collectionView, reloadData);
+
+  $(root, applyThemeIfNeeded, theme);
+  $(root, layoutIfNeeded);
+
+  const Array *items = (Array *) collectionView->items;
+  ck_assert_int_eq(8, items->count);
+
+  const View *first = $(items, objectAtIndex, 0);
+  const View *fourth = $(items, objectAtIndex, 3);
+  const View *fifth = $(items, objectAtIndex, 4);
+  ck_assert_int_eq(first->frame.y, fourth->frame.y);
+  ck_assert_int_eq(first->frame.x, fifth->frame.x);
+  ck_assert_int_gt(fifth->frame.y, first->frame.y);
+
+  for (size_t i = 0; i < items->count; i++) {
+
+    const SDL_Rect frame = $((View *) $(items, objectAtIndex, i), renderFrame);
+    const SDL_Point center = { frame.x + frame.w / 2, frame.y + frame.h / 2 };
+
+    IndexPath *indexPath = $(collectionView, indexPathForItemAtPoint, &center);
+    ck_assert_ptr_nonnull(indexPath);
+    ck_assert_int_eq(i, $(indexPath, indexAtPosition, 0));
+    release(indexPath);
+  }
+
+  // and a point between two items is on neither
+  const SDL_Rect frame = $(first, renderFrame);
+  const SDL_Point gap = { frame.x + frame.w + 4, frame.y + frame.h / 2 };
+  ck_assert_ptr_null($(collectionView, indexPathForItemAtPoint, &gap));
+
+  release(root);
+  release(theme);
+
+} END_TEST
+
 START_TEST(scrollViewContentViewFromJSON) {
 
   View *view = $$(View, viewWithCharacters,
@@ -979,6 +1045,7 @@ int main(int argc, char **argv) {
   tcase_add_test(tcase, stretchIsIgnoredWithoutRemainingSpace);
   tcase_add_test(tcase, stretchContainChildKeepsStretchedSize);
   tcase_add_test(tcase, styledVisibilityRelaysOutSuperview);
+  tcase_add_test(tcase, collectionViewHitsTheItemLaidOutAtAPoint);
   tcase_add_test(tcase, scrollViewContentViewFromJSON);
   tcase_add_test(tcase, sliderLabelsFromJSON);
   tcase_add_test(tcase, sliderNumericLabelsRemainSupported);

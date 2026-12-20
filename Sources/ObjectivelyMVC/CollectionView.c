@@ -241,34 +241,14 @@ static void deselectItemsAtIndexPaths(CollectionView *self, const Array *indexPa
  */
 static IndexPath *indexPathForItemAtPoint(const CollectionView *self, const SDL_Point *point) {
 
-  if (self->itemSize.w && self->itemSize.h) {
+  const Array *items = (Array *) self->items;
+  for (size_t i = 0; i < items->count; i++) {
 
-    const SDL_Rect frame = $(self->contentView, renderFrame);
+    const View *item = $(items, objectAtIndex, i);
+    const SDL_Rect frame = $(item, renderFrame);
 
-    const int itemWidth = self->itemSize.w + self->itemSpacing.w;
-    const int itemHeight = self->itemSize.h + self->itemSpacing.h;
-
-    const int rows = max(1, frame.h / itemHeight);
-    const int cols = max(1, frame.w / itemWidth);
-
-    const int x = point->x - frame.x;
-    const int y = point->y - frame.y;
-
-    const int row = y / itemHeight;
-    const int col = x / itemWidth;
-
-    int index;
-    switch (self->axis) {
-      case CollectionViewAxisVertical:
-        index = row * cols + col;
-        break;
-      case CollectionViewAxisHorizontal:
-        index = col * rows + row;
-        break;
-    }
-
-    if (index < (int) self->items->count) {
-      return $(alloc(IndexPath), initWithIndex, index);
+    if (SDL_PointInRect(point, &frame)) {
+      return $(alloc(IndexPath), initWithIndex, i);
     }
   }
 
