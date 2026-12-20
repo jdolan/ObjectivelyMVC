@@ -10,6 +10,7 @@ pkginclude_HEADERS = \
 	AtlasImage.h \
 	Box.h \
 	Button.h \
+	ButtonSelect.h \
 	Checkbox.h \
 	CollectionItemView.h \
 	CollectionView.h \
@@ -57,6 +58,7 @@ pkginclude_HEADERS = \
 	TabViewItem.h \
 	TextView.h \
 	Theme.h \
+	ToggleSwitch.h \
 	Types.h \
 	View.h \
 	View+JSON.h \
@@ -72,6 +74,7 @@ libObjectivelyMVC_la_SOURCES = \
 	AtlasImage.c \
 	Box.c \
 	Button.c \
+	ButtonSelect.c \
 	Checkbox.c \
 	CollectionItemView.c \
 	CollectionView.c \
@@ -118,6 +121,7 @@ libObjectivelyMVC_la_SOURCES = \
 	Text.c \
 	TextView.c \
 	Theme.c \
+	ToggleSwitch.c \
 	View.c \
 	View+JSON.c \
 	ViewController.c \

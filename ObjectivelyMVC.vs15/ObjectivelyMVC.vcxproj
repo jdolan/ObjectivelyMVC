@@ -34,6 +34,8 @@
     <ClInclude Include="..\Sources\ObjectivelyMVC\Box.h" />
     <ClInclude Include="..\Sources\ObjectivelyMVC\Button.h" />
     <ClInclude Include="..\Sources\ObjectivelyMVC\Checkbox.h" />
+    <ClInclude Include="..\Sources\ObjectivelyMVC\ButtonSelect.h" />
+    <ClInclude Include="..\Sources\ObjectivelyMVC\ToggleSwitch.h" />
     <ClInclude Include="..\Sources\ObjectivelyMVC\CollectionItemView.h" />
     <ClInclude Include="..\Sources\ObjectivelyMVC\CollectionView.h" />
     <ClInclude Include="..\Sources\ObjectivelyMVC\Colors.h" />
@@ -94,6 +96,8 @@
     <ClCompile Include="..\Sources\ObjectivelyMVC\Box.c" />
     <ClCompile Include="..\Sources\ObjectivelyMVC\Button.c" />
     <ClCompile Include="..\Sources\ObjectivelyMVC\Checkbox.c" />
+    <ClCompile Include="..\Sources\ObjectivelyMVC\ButtonSelect.c" />
+    <ClCompile Include="..\Sources\ObjectivelyMVC\ToggleSwitch.c" />
     <ClCompile Include="..\Sources\ObjectivelyMVC\CollectionItemView.c" />
     <ClCompile Include="..\Sources\ObjectivelyMVC\CollectionView.c" />
     <ClCompile Include="..\Sources\ObjectivelyMVC\Colors.c" />

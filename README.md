@@ -19,7 +19,7 @@ It is geared towards building high-quality, modern user interfaces within video 
 
 * **Cross-platform** works on Android, iOS, macOS, Linux and Windows
 * **Does not hijack your main loop** — your game owns the window, GPU device, and events; you call it each frame
-* **Complete widget set**: Button, Checkbox, Slider, Select, TextView, TableView, CollectionView, TabView, PageView, and more
+* **Complete widget set**: Button, ButtonSelect, Checkbox, ToggleSwitch, Slider, Select, TextView, TableView, CollectionView, TabView, PageView, and more
 * **Programmatic or JSON-driven layouts** for declarative, data-driven UI
 * **Fully themable** via a CSS-inspired Selector / Style / Stylesheet system
 * **High-DPI / Retina ready** — high-density display detection with SDL_ttf TrueType font rendering

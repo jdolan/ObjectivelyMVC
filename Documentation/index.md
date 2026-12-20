@@ -11,7 +11,7 @@ Object oriented MVC framework for SDL3 and C.
 ## Features
 
 - **Does not hijack your main loop** — call `respondToEvent` and `render` once per frame
-- **Complete widget set**: Button, Checkbox, Slider, Select, TextView, TableView, CollectionView, TabView, PageView, and more
+- **Complete widget set**: Button, ButtonSelect, Checkbox, ToggleSwitch, Slider, Select, TextView, TableView, CollectionView, TabView, PageView, and more
 - **Programmatic or JSON-driven layouts** for declarative, data-driven UI
 - **Fully themable** via a CSS-inspired Selector / Style / Stylesheet system
 - **High-DPI / 4K ready** — automatic Retina detection with SDL_ttf TrueType font rendering

@@ -31,6 +31,7 @@
 #include <ObjectivelyMVC/AtlasImage.h>
 #include <ObjectivelyMVC/Box.h>
 #include <ObjectivelyMVC/Button.h>
+#include <ObjectivelyMVC/ButtonSelect.h>
 #include <ObjectivelyMVC/Checkbox.h>
 #include <ObjectivelyMVC/CollectionItemView.h>
 #include <ObjectivelyMVC/CollectionView.h>
@@ -77,6 +78,7 @@
 #include <ObjectivelyMVC/Text.h>
 #include <ObjectivelyMVC/TextView.h>
 #include <ObjectivelyMVC/Theme.h>
+#include <ObjectivelyMVC/ToggleSwitch.h>
 #include <ObjectivelyMVC/Types.h>
 #include <ObjectivelyMVC/View.h>
 #include <ObjectivelyMVC/View+JSON.h>

@@ -58,6 +58,44 @@ Button > * {
   alignment: middle-center;
 }
 
+/*
+ * A ButtonSelect lays its Options out in a row, each sized to its title and at least min-width, and
+ * marks the selected one.
+ */
+
+ButtonSelect {
+  autoresizing-mask: contain;
+}
+
+ButtonSelect > StackView {
+  alignment: middle-left;
+  axis: horizontal;
+  spacing: 2;
+}
+
+ButtonSelect > StackView > Option {
+  autoresizing-mask: contain;
+  background-color: #88888822;
+  border-color: #dededeaa;
+  border-radius: 4;
+  border-width: 1;
+  min-width: 48;
+  padding: 6 10 6 10;
+}
+
+ButtonSelect > StackView > Option:hover {
+  background-color: #88888855;
+}
+
+ButtonSelect > StackView > Option:selected {
+  background-color: dimgray;
+  border-color: ghostwhite;
+}
+
+ButtonSelect > StackView > Option > Text {
+  alignment: middle-center;
+}
+
 Checkbox {
   autoresizing-mask: contain;
 }
@@ -413,6 +451,38 @@ TextView > Text {
 
 Text {
   color: ghostwhite;
+}
+
+/*
+ * A ToggleSwitch's box is its track, and its knob slides to the right end while it is on.
+ */
+
+ToggleSwitch > Control {
+  background-color: #22222266;
+  bevel: none;
+  border-color: #dededeaa;
+  border-radius: 10;
+  border-width: 1;
+  min-height: 20;
+  min-width: 38;
+  padding: 2 2 2 2;
+}
+
+ToggleSwitch:selected > Control {
+  background-color: #5a8fb0cc;
+}
+
+ToggleSwitch .knob {
+  alignment: middle-left;
+  background-color: silver;
+  border-radius: 8;
+  height: 16;
+  width: 16;
+}
+
+ToggleSwitch:selected .knob {
+  alignment: middle-right;
+  background-color: ghostwhite;
 }
 
 .container {

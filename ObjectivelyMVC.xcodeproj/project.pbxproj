@@ -150,6 +150,10 @@
 		CE12D47A1C4EAD3C00CD0B13 /* HelloViewController.c in Sources */ = {isa = PBXBuildFile; fileRef = CE12D4751C4EAD3100CD0B13 /* HelloViewController.c */; };
 		CE12D47E1C4F35DF00CD0B13 /* Checkbox.c in Sources */ = {isa = PBXBuildFile; fileRef = CE12D47C1C4F35DF00CD0B13 /* Checkbox.c */; };
 		CE12D47F1C4F35DF00CD0B13 /* Checkbox.h in Headers */ = {isa = PBXBuildFile; fileRef = CE12D47D1C4F35DF00CD0B13 /* Checkbox.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		B5E1EC7000000000000000B3 /* ToggleSwitch.c in Sources */ = {isa = PBXBuildFile; fileRef = B5E1EC7000000000000000B1 /* ToggleSwitch.c */; };
+		B5E1EC7000000000000000B4 /* ToggleSwitch.h in Headers */ = {isa = PBXBuildFile; fileRef = B5E1EC7000000000000000B2 /* ToggleSwitch.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		B5E1EC7000000000000000A3 /* ButtonSelect.c in Sources */ = {isa = PBXBuildFile; fileRef = B5E1EC7000000000000000A1 /* ButtonSelect.c */; };
+		B5E1EC7000000000000000A4 /* ButtonSelect.h in Headers */ = {isa = PBXBuildFile; fileRef = B5E1EC7000000000000000A2 /* ButtonSelect.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		CE12D4821C4F3A1600CD0B13 /* Image.c in Sources */ = {isa = PBXBuildFile; fileRef = CE12D4801C4F3A1600CD0B13 /* Image.c */; };
 		CE12D4831C4F3A1600CD0B13 /* Image.h in Headers */ = {isa = PBXBuildFile; fileRef = CE12D4811C4F3A1600CD0B13 /* Image.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		CE12D4951C547BDD00CD0B13 /* StackView.c in Sources */ = {isa = PBXBuildFile; fileRef = CE12D4931C547BDD00CD0B13 /* StackView.c */; };
@@ -681,6 +685,10 @@
 		CE12D4761C4EAD3100CD0B13 /* HelloViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HelloViewController.h; sourceTree = "<group>"; };
 		CE12D47C1C4F35DF00CD0B13 /* Checkbox.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = Checkbox.c; sourceTree = "<group>"; };
 		CE12D47D1C4F35DF00CD0B13 /* Checkbox.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; path = Checkbox.h; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objcpp; };
+		B5E1EC7000000000000000B1 /* ToggleSwitch.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = ToggleSwitch.c; sourceTree = "<group>"; };
+		B5E1EC7000000000000000B2 /* ToggleSwitch.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ToggleSwitch.h; sourceTree = "<group>"; };
+		B5E1EC7000000000000000A1 /* ButtonSelect.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = ButtonSelect.c; sourceTree = "<group>"; };
+		B5E1EC7000000000000000A2 /* ButtonSelect.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ButtonSelect.h; sourceTree = "<group>"; };
 		CE12D4801C4F3A1600CD0B13 /* Image.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = Image.c; sourceTree = "<group>"; };
 		CE12D4811C4F3A1600CD0B13 /* Image.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; path = Image.h; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objcpp; };
 		CE12D4851C4F3C5900CD0B13 /* check.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = check.png; sourceTree = "<group>"; };
@@ -1047,6 +1055,10 @@
 				CE12D46A1C4D810F00CD0B13 /* Button.h */,
 				CE12D47C1C4F35DF00CD0B13 /* Checkbox.c */,
 				CE12D47D1C4F35DF00CD0B13 /* Checkbox.h */,
+				B5E1EC7000000000000000B1 /* ToggleSwitch.c */,
+				B5E1EC7000000000000000B2 /* ToggleSwitch.h */,
+				B5E1EC7000000000000000A1 /* ButtonSelect.c */,
+				B5E1EC7000000000000000A2 /* ButtonSelect.h */,
 				CE562EC21D6A0A17006DF143 /* CollectionItemView.c */,
 				CE562EC31D6A0A17006DF143 /* CollectionItemView.h */,
 				CE562EBE1D6A08DD006DF143 /* CollectionView.c */,
@@ -1354,6 +1366,8 @@
 				CEF1D8A11D440C7B0099A857 /* Box.h in Headers */,
 				CE12D46C1C4D810F00CD0B13 /* Button.h in Headers */,
 				CE12D47F1C4F35DF00CD0B13 /* Checkbox.h in Headers */,
+				B5E1EC7000000000000000B4 /* ToggleSwitch.h in Headers */,
+				B5E1EC7000000000000000A4 /* ButtonSelect.h in Headers */,
 				CE562EC51D6A0A17006DF143 /* CollectionItemView.h in Headers */,
 				CE562EC11D6A08DD006DF143 /* CollectionView.h in Headers */,
 				CE12D4421C4C38C700CD0B13 /* Colors.h in Headers */,
@@ -1973,6 +1987,8 @@
 				CEF1D8A01D440C7B0099A857 /* Box.c in Sources */,
 				CE12D46B1C4D810F00CD0B13 /* Button.c in Sources */,
 				CE12D47E1C4F35DF00CD0B13 /* Checkbox.c in Sources */,
+				B5E1EC7000000000000000B3 /* ToggleSwitch.c in Sources */,
+				B5E1EC7000000000000000A3 /* ButtonSelect.c in Sources */,
 				CE562EC41D6A0A17006DF143 /* CollectionItemView.c in Sources */,
 				CE562EC01D6A08DD006DF143 /* CollectionView.c in Sources */,
 				CE12D43C1C4C38B500CD0B13 /* Colors.c in Sources */,
