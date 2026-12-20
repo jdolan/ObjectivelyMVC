@@ -454,9 +454,9 @@ static void removeColumn(TableView *self, TableColumn *column) {
     self->sortColumn = NULL;
   }
 
-  $(self->columns, removeObject, column);
-
   $((TableRowView *) self->headerView, removeCell, (TableCellView *) column->headerCell);
+
+  $(self->columns, removeObject, column);
 }
 
 /**
