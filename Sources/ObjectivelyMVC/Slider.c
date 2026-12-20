@@ -128,6 +128,14 @@ static void dealloc(Object *self) {
   super(Object, self, dealloc);
 }
 
+/**
+ * @return The value as the label shows it, scaled by `labelScale`.
+ * @remarks Adding 0 turns the -0 that a negative scale makes of 0 into 0, which prints without a sign.
+ */
+static double labelValue(const Slider *self, double value) {
+  return value * self->labelScale + 0.0;
+}
+
 #pragma mark - View
 
 /**
@@ -185,6 +193,7 @@ static void awakeWithDictionary(View *self, const Dictionary *dictionary) {
     MakeInlet("handle", InletTypeView, &this->handle, NULL),
     MakeInlet("label", InletTypeView, &this->label, NULL),
     MakeInlet("labelFormat", InletTypeCharacters, &this->labelFormat, NULL),
+    MakeInlet("labelScale", InletTypeDouble, &this->labelScale, NULL),
     MakeInlet("labels", InletTypeApplicationDefined, &this->labels, bindLabels),
     MakeInlet("min", InletTypeDouble, &this->min, NULL),
     MakeInlet("max", InletTypeDouble, &this->max, NULL),
@@ -244,7 +253,7 @@ static void layoutSubviews(View *self) {
           if (this->labels) {
             characters = cast(String, $(this->labels, objectAtIndex, i))->chars;
           } else {
-            snprintf(text, sizeof(text), this->labelFormat, VectorValue(this->values, double, i));
+            snprintf(text, sizeof(text), this->labelFormat, labelValue(this, VectorValue(this->values, double, i)));
             characters = text;
           }
           $(label->font, sizeCharacters, characters, &width, NULL);
@@ -254,10 +263,10 @@ static void layoutSubviews(View *self) {
       } else {
         int minWidth, maxWidth;
 
-        snprintf(text, sizeof(text), this->labelFormat, this->min);
+        snprintf(text, sizeof(text), this->labelFormat, labelValue(this, this->min));
         $(label->font, sizeCharacters, text, &minWidth, NULL);
 
-        snprintf(text, sizeof(text), this->labelFormat, this->max);
+        snprintf(text, sizeof(text), this->labelFormat, labelValue(this, this->max));
         $(label->font, sizeCharacters, text, &maxWidth, NULL);
 
         labelWidth = max(minWidth, maxWidth);
@@ -397,7 +406,7 @@ static void formatLabel(Slider *self) {
   }
 
   char text[64];
-  snprintf(text, sizeof(text), self->labelFormat, self->value);
+  snprintf(text, sizeof(text), self->labelFormat, labelValue(self, self->value));
 
   $(self->label, setText, text);
 }
@@ -433,6 +442,7 @@ static Slider *initWithFrame(Slider *self, const SDL_Rect *frame) {
     $((View *) self, addSubview, (View *) self->label);
 
     $(self, setLabelFormat, "%0.1f");
+    self->labelScale = 1.0;
   }
 
   return self;

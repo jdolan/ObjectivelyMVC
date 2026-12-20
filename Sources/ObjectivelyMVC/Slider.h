@@ -98,8 +98,15 @@ struct Slider {
 
   /**
    * @brief The label format, e.g. `"%0.01f"`.
+   * @details A unit may follow the number, as `"%0.1f s"`.
    */
   char *labelFormat;
+
+  /**
+   * @brief The factor by which the label scales the value, 1 by default.
+   * @details 100 with a `labelFormat` of `"%0.0f%%"` shows a fraction as a percentage.
+   */
+  double labelScale;
 
   /**
    * @brief An optional Array of non-linear labels parallel to `values`.
