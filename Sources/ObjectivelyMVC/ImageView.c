@@ -22,6 +22,7 @@
  */
 
 #include <assert.h>
+#include <math.h>
 
 #include "ImageAtlas.h"
 #include "ImageView.h"
@@ -41,6 +42,11 @@ const EnumName SDLGPUBlendFactorNames[] = MakeEnumNames(
   MakeEnumName(SDL_GPU_BLENDFACTOR_CONSTANT_COLOR),
   MakeEnumName(SDL_GPU_BLENDFACTOR_ONE_MINUS_CONSTANT_COLOR),
   MakeEnumName(SDL_GPU_BLENDFACTOR_SRC_ALPHA_SATURATE)
+);
+
+const EnumName ImageViewObjectFitNames[] = MakeEnumNames(
+  MakeEnumAlias(ImageViewObjectFitFill, fill),
+  MakeEnumAlias(ImageViewObjectFitCover, cover)
 );
 
 #define _Class _ImageView
@@ -73,6 +79,12 @@ static void applyStyle(View *self, const Style *style) {
   super(View, self, applyStyle, style);
 
   ImageView *this = (ImageView *) self;
+
+  const Inlet inlets[] = MakeInlets(
+    MakeInlet("object-fit", InletTypeEnum, &this->objectFit, (ident) ImageViewObjectFitNames)
+  );
+
+  $(self, bind, inlets, style->attributes);
 
   if (this->image) {
 
@@ -153,6 +165,50 @@ static void didMoveToWindow(View *self, SDL_Window *window) {
 }
 
 /**
+ * @fn SDL_Rect ImageView::imageRegion(const ImageView *self)
+ * @memberof ImageView
+ */
+static SDL_Rect imageRegion(const ImageView *self) {
+
+  if (self->image == NULL) {
+    return (SDL_Rect) { 0, 0, 0, 0 };
+  }
+
+  if (self->region.w > 0 && self->region.h > 0) {
+    return self->region;
+  }
+
+  SDL_Rect region = { 0, 0, 0, 0 };
+  if ($((Object *) self->image, isKindOfClass, _AtlasImage())) {
+    region.w = ((AtlasImage *) self->image)->rect.w;
+    region.h = ((AtlasImage *) self->image)->rect.h;
+  } else if (self->image->surface) {
+    region.w = self->image->surface->w;
+    region.h = self->image->surface->h;
+  }
+
+  const SDL_Size size = $((View *) self, size);
+
+  const bool sized = region.w > 0 && region.h > 0 && size.w > 0 && size.h > 0;
+
+  if (self->objectFit == ImageViewObjectFitCover && sized) {
+
+    // the image is scaled until it covers the frame on both axes, and the overhang is cropped
+    const float scale = fmaxf(size.w / (float) region.w, size.h / (float) region.h);
+
+    const int w = SDL_min(region.w, (int) roundf(size.w / scale));
+    const int h = SDL_min(region.h, (int) roundf(size.h / scale));
+
+    region.x = (region.w - w) / 2;
+    region.y = (region.h - h) / 2;
+    region.w = w;
+    region.h = h;
+  }
+
+  return region;
+}
+
+/**
  * @see View::init(View *)
  */
 static View *init(View *self) {
@@ -172,22 +228,21 @@ static void render(View *self, Renderer *renderer) {
   SDL_Rect region, *src = NULL;
 
   if (this->image) {
+    region = $(this, imageRegion);
+    if (region.w > 0 && region.h > 0) {
+      src = &region;
+    }
+
     if ($((Object *) this->image, isKindOfClass, _AtlasImage())) {
 
       // The atlas owns the Texture, and repacks on compile, so neither is cached here
       AtlasImage *atlasImage = (AtlasImage *) this->image;
       if (atlasImage->atlas) {
         texture = $(atlasImage->atlas, texture, renderer->device);
-        region = atlasImage->rect;
-        src = &region;
 
-        // a region of an atlas image is within the image's own rect
-        if (this->region.w > 0 && this->region.h > 0) {
-          region.x += this->region.x;
-          region.y += this->region.y;
-          region.w = this->region.w;
-          region.h = this->region.h;
-        }
+        // the region is within the image's own rect of the atlas
+        region.x += atlasImage->rect.x;
+        region.y += atlasImage->rect.y;
       }
 
     } else {
@@ -197,11 +252,6 @@ static void render(View *self, Renderer *renderer) {
         assert(this->texture);
       }
       texture = this->texture;
-
-      if (this->region.w > 0 && this->region.h > 0) {
-        region = this->region;
-        src = &region;
-      }
     }
   } else {
     texture = this->texture;
@@ -366,6 +416,7 @@ static void initialize(Class *clazz) {
   ((ViewInterface *) clazz->interface)->render = render;
   ((ViewInterface *) clazz->interface)->renderDeviceWillReset = renderDeviceWillReset;
 
+  ((ImageViewInterface *) clazz->interface)->imageRegion = imageRegion;
   ((ImageViewInterface *) clazz->interface)->initWithFrame = initWithFrame;
   ((ImageViewInterface *) clazz->interface)->initWithImage = initWithImage;
   ((ImageViewInterface *) clazz->interface)->setImage = setImage;

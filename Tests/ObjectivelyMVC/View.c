@@ -928,6 +928,62 @@ START_TEST(collectionViewHitsTheItemLaidOutAtAPoint) {
 
 } END_TEST
 
+/**
+ * @brief An ImageView that covers its frame crops the overhang of its image equally from each side,
+ * and keeps a region set from code as it is.
+ */
+START_TEST(imageViewCoverCropsTheOverhang) {
+
+  SDL_Surface *surface = SDL_CreateSurface(200, 100, SDL_PIXELFORMAT_RGBA32);
+  ck_assert_ptr_nonnull(surface);
+
+  Image *image = $$(Image, imageWithSurface, surface);
+  SDL_DestroySurface(surface);
+
+  ImageView *view = $(alloc(ImageView), initWithImage, image);
+  release(image);
+
+  $((View *) view, resize, &MakeSize(100, 100));
+
+  SDL_Rect region = $(view, imageRegion);
+  ck_assert_int_eq(0, region.x);
+  ck_assert_int_eq(0, region.y);
+  ck_assert_int_eq(200, region.w);
+  ck_assert_int_eq(100, region.h);
+
+  Style *style = $(alloc(Style), initWithAttributes, NULL);
+  $(style, addCharactersAttribute, "object-fit", "cover");
+  $((View *) view, applyStyle, style);
+  release(style);
+
+  ck_assert_int_eq(ImageViewObjectFitCover, view->objectFit);
+
+  region = $(view, imageRegion);
+  ck_assert_int_eq(50, region.x);
+  ck_assert_int_eq(0, region.y);
+  ck_assert_int_eq(100, region.w);
+  ck_assert_int_eq(100, region.h);
+
+  $((View *) view, resize, &MakeSize(400, 100));
+
+  region = $(view, imageRegion);
+  ck_assert_int_eq(0, region.x);
+  ck_assert_int_eq(25, region.y);
+  ck_assert_int_eq(200, region.w);
+  ck_assert_int_eq(50, region.h);
+
+  view->region = MakeRect(10, 20, 30, 40);
+
+  region = $(view, imageRegion);
+  ck_assert_int_eq(10, region.x);
+  ck_assert_int_eq(20, region.y);
+  ck_assert_int_eq(30, region.w);
+  ck_assert_int_eq(40, region.h);
+
+  release(view);
+
+} END_TEST
+
 START_TEST(scrollViewContentViewFromJSON) {
 
   View *view = $$(View, viewWithCharacters,
@@ -985,6 +1041,26 @@ START_TEST(sliderRejectsMismatchedLabels) {
     "{ \"class\": \"Slider\", \"values\": [0, 1], \"labels\": [\"Off\"], \"value\": 1 }", NULL);
   ck_assert_ptr_null(slider->labels);
   ck_assert_str_eq("1.0", slider->label->text);
+  release(slider);
+} END_TEST
+
+START_TEST(sliderTrackColorIsStyled) {
+
+  Slider *slider = $(alloc(Slider), initWithFrame, NULL);
+
+  ck_assert_int_eq(255, slider->trackColor.r);
+  ck_assert_int_eq(255, slider->trackColor.a);
+
+  Style *style = $(alloc(Style), initWithAttributes, NULL);
+  $(style, addCharactersAttribute, "track-color", "#7a664980");
+  $((View *) slider, applyStyle, style);
+  release(style);
+
+  ck_assert_int_eq(0x7a, slider->trackColor.r);
+  ck_assert_int_eq(0x66, slider->trackColor.g);
+  ck_assert_int_eq(0x49, slider->trackColor.b);
+  ck_assert_int_eq(0x80, slider->trackColor.a);
+
   release(slider);
 } END_TEST
 
@@ -1046,11 +1122,13 @@ int main(int argc, char **argv) {
   tcase_add_test(tcase, stretchContainChildKeepsStretchedSize);
   tcase_add_test(tcase, styledVisibilityRelaysOutSuperview);
   tcase_add_test(tcase, collectionViewHitsTheItemLaidOutAtAPoint);
+  tcase_add_test(tcase, imageViewCoverCropsTheOverhang);
   tcase_add_test(tcase, scrollViewContentViewFromJSON);
   tcase_add_test(tcase, sliderLabelsFromJSON);
   tcase_add_test(tcase, sliderNumericLabelsRemainSupported);
   tcase_add_test(tcase, sliderRejectsMismatchedLabels);
   tcase_add_test(tcase, sliderLabelsRebindAndKeepTrackWidth);
+  tcase_add_test(tcase, sliderTrackColorIsStyled);
 
   Suite *suite = suite_create("View");
   suite_add_tcase(suite, tcase);

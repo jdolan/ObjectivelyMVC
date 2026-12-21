@@ -35,6 +35,25 @@
 
 OBJECTIVELYMVC_EXPORT const EnumName SDLGPUBlendFactorNames[];
 
+/**
+ * @brief How an ImageView fits its image to its frame, as CSS `object-fit` does.
+ */
+typedef enum {
+
+  /**
+   * @brief The whole image is stretched to the frame, whatever their proportions.
+   */
+  ImageViewObjectFitFill,
+
+  /**
+   * @brief The image keeps its proportions and covers the frame: what overhangs the frame on one
+   * axis is cropped, equally from each side.
+   */
+  ImageViewObjectFitCover
+} ImageViewObjectFit;
+
+OBJECTIVELYMVC_EXPORT const EnumName ImageViewObjectFitNames[];
+
 typedef struct ImageView ImageView;
 typedef struct ImageViewInterface ImageViewInterface;
 
@@ -89,6 +108,13 @@ struct ImageView {
   Texture *texture;
 
   /**
+   * @brief How the image fits the frame: `fill`, the default, or `cover`. A `region` set from code
+   * is drawn as it is, and this fits only the whole image.
+   * @styled
+   */
+  ImageViewObjectFit objectFit;
+
+  /**
    * @brief The region of the image to draw, in its pixels, from its top left; or, empty, the whole.
    * @details A region scaled to the frame pans and zooms across an image larger than the view,
    * such as a map. It is set from code, and not styled.
@@ -137,6 +163,16 @@ struct ImageViewInterface {
    * @memberof ImageView
    */
   ImageView *(*initWithImage)(ImageView *self, Image *image);
+
+  /**
+   * @fn SDL_Rect ImageView::imageRegion(const ImageView *self)
+   * @brief The region of the image that this ImageView draws to its frame: `region`, if one is set,
+   * or else the whole image, cropped to the frame's proportions if `objectFit` is `cover`.
+   * @param self The ImageView.
+   * @return The region, in the image's pixels from its top left; empty if there is no image.
+   * @memberof ImageView
+   */
+  SDL_Rect (*imageRegion)(const ImageView *self);
 
   /**
    * @fn void ImageView::setImage(ImageView *self, Image *image);

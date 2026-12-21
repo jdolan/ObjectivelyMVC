@@ -288,6 +288,22 @@ static void layoutSubviews(View *self) {
 }
 
 /**
+ * @see View::applyStyle(View *, const Style *)
+ */
+static void applyStyle(View *self, const Style *style) {
+
+  super(View, self, applyStyle, style);
+
+  Slider *this = (Slider *) self;
+
+  const Inlet inlets[] = MakeInlets(
+    MakeInlet("track-color", InletTypeColor, &this->trackColor, NULL)
+  );
+
+  $(self, bind, inlets, style->attributes);
+}
+
+/**
  * @see View::render(View *, Renderer *)
  */
 static void render(View *self, Renderer *renderer) {
@@ -303,7 +319,7 @@ static void render(View *self, Renderer *renderer) {
     { frame.x + frame.w, frame.y + frame.h * 0.5 }
   };
 
-  $(renderer, drawLine, points, &Colors.White);
+  $(renderer, drawLine, points, &this->trackColor);
 }
 
 #pragma mark - Control
@@ -420,6 +436,8 @@ static Slider *initWithFrame(Slider *self, const SDL_Rect *frame) {
   self = (Slider *) super(Control, self, initWithFrame, frame);
   if (self) {
 
+    self->trackColor = Colors.White;
+
     self->bar = $(alloc(View), initWithFrame, frame);
     assert(self->bar);
 
@@ -492,6 +510,7 @@ static void initialize(Class *clazz) {
 
   ((ObjectInterface *) clazz->interface)->dealloc = dealloc;
 
+  ((ViewInterface *) clazz->interface)->applyStyle = applyStyle;
   ((ViewInterface *) clazz->interface)->awakeWithDictionary = awakeWithDictionary;
   ((ViewInterface *) clazz->interface)->init = init;
   ((ViewInterface *) clazz->interface)->layoutSubviews = layoutSubviews;

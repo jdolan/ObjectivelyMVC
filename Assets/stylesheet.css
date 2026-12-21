@@ -189,6 +189,10 @@ RGBColorPicker .colorView {
   height: 8;
 }
 
+ImageView {
+  object-fit: fill;
+}
+
 Input {
   autoresizing-mask: contain;
 }
@@ -322,6 +326,7 @@ Select > StackView {
 Slider {
   autoresizing-mask: contain;
   min-width: 140;
+  track-color: white;
 }
 
 Slider > .bar {

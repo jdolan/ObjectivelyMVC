@@ -140,6 +140,12 @@ struct Slider {
    * `snapToStep` are all ignored. `value` remains the selected value, never an index.
    */
   Vector *values;
+
+  /**
+   * @brief The color of the line the handle slides along, white by default.
+   * @styled
+   */
+  SDL_Color trackColor;
 };
 
 /**
