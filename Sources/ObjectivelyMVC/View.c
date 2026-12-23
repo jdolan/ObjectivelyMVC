@@ -1297,13 +1297,15 @@ static bool matchesSelector(const View *self, const SimpleSelector *simpleSelect
     case SimpleSelectorTypeUniversal:
       return true;
 
-    case SimpleSelectorTypeType: {
-      const Class *clazz = classForName(pattern);
-      if (clazz) {
-        return $((Object *) self, isKindOfClass, clazz);
+    case SimpleSelectorTypeType:
+      // by the names of the View's own Classes, not by classForName, which searches every loaded library for a
+      // name that no Class has, as a Stylesheet may well hold: this runs for each rule, on each View
+      for (const Class *c = ((const Object *) self)->clazz; c; c = c->def.superclass) {
+        if (strcmp(c->def.name, pattern) == 0) {
+          return true;
+        }
       }
-    }
-      break;
+      return false;
 
     case SimpleSelectorTypeClass:
       return $(self, hasClassName, pattern);
