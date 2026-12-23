@@ -33,6 +33,7 @@
 #include "Colors.h"
 #include "Text.h"
 #include "Theme.h"
+#include "Window.h"
 
 #define _Class _Text
 
@@ -475,7 +476,7 @@ static void resolveFont(Text *self, const FontAttributes *attributes) {
 
   Font *font;
   if (theme) {
-    const float pixelDensity = SDL_GetWindowPixelDensity(view->window);
+    const float pixelDensity = MVC_PixelDensity(view->window);
     font = retain($(theme, font, attributes, pixelDensity));
   } else {
     font = $$(Font, fontWithAttributes, attributes, 1.f);

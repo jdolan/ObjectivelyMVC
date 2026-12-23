@@ -26,9 +26,42 @@
 #include <Objectively/String.h>
 
 #include "Log.h"
+#include "Window.h"
 #include "WindowController.h"
 
 #define _Class _WindowController
+
+/**
+ * @return The event, with the mouse's position and motion in points of the window's Views.
+ */
+static SDL_Event eventInPoints(SDL_Window *window, const SDL_Event *event) {
+
+  SDL_Event e = *event;
+
+  const float scale = MVC_ContentScale(window);
+
+  switch (e.type) {
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
+      e.button.x /= scale;
+      e.button.y /= scale;
+      break;
+    case SDL_EVENT_MOUSE_MOTION:
+      e.motion.x /= scale;
+      e.motion.y /= scale;
+      e.motion.xrel /= scale;
+      e.motion.yrel /= scale;
+      break;
+    case SDL_EVENT_MOUSE_WHEEL:
+      e.wheel.mouse_x /= scale;
+      e.wheel.mouse_y /= scale;
+      break;
+    default:
+      break;
+  }
+
+  return e;
+}
 
 #pragma mark - Delegates
 
@@ -79,9 +112,7 @@ static void debug(WindowController *self) {
 
     ViewController *debugViewController = (ViewController *) self->debugViewController;
 
-    float mx, my;
-    SDL_GetMouseState(&mx, &my);
-    SDL_Point point = MakePoint(mx, my);
+    const SDL_Point point = MVC_MousePosition(self->window);
 
     View *view = $(self->viewController->view, hitTest, &point);
     if (view) {
@@ -243,8 +274,12 @@ static View *previousKeyResponder(const WindowController *self, View *keyRespond
  * pixel density resets them. The renderer's own resources are created with the device.
  * @remarks Window events for another window MUST be ignored, or a window being torn down
  * releases the resources of the controller that replaced it.
+ * @remarks Views see the mouse in points of their own, by the window's content scale.
  */
-static bool respondToEvent(WindowController *self, const SDL_Event *event) {
+static bool respondToEvent(WindowController *self, const SDL_Event *windowEvent) {
+
+  const SDL_Event scaled = eventInPoints(self->window, windowEvent);
+  const SDL_Event *event = &scaled;
 
   if (event->type >= SDL_EVENT_WINDOW_FIRST && event->type <= SDL_EVENT_WINDOW_LAST) {
     if (event->window.windowID != SDL_GetWindowID(self->window)) {
@@ -514,12 +549,9 @@ static View *touchTarget(const WindowController *self, const SDL_Event *event) {
     case SDL_EVENT_MOUSE_MOTION:
       point = MakePoint(event->motion.x, event->motion.y);
       break;
-    case SDL_EVENT_MOUSE_WHEEL: {
-      float mx, my;
-      SDL_GetMouseState(&mx, &my);
-      point = MakePoint(mx, my);
+    case SDL_EVENT_MOUSE_WHEEL:
+      point = MVC_MousePosition(self->window);
       break;
-    }
     default:
       return NULL;
   }

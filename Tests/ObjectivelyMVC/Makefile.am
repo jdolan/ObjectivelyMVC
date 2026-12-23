@@ -16,7 +16,8 @@ TESTS = \
 	TabViewController \
 	Text \
 	TextView \
-	View
+	View \
+	Window
 
 CFLAGS += \
 	-I$(top_srcdir)/Sources \
