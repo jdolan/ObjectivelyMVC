@@ -641,9 +641,11 @@ static void endFrame(Renderer *self) {
     .min_depth = 0.0f, .max_depth = 1.0f,
   });
 
+  // in points of the Views, whose last is cut short where the window is no whole number of them
   int winW, winH;
   SDL_GetWindowSize(self->device->window, &winW, &winH);
-  const mat4 projection = mat4_ortho(0.f, (float) winW, (float) winH, 0.f, -1.f, 1.f);
+  const float scale = MVC_ContentScale(self->device->window);
+  const mat4 projection = mat4_ortho(0.f, winW / scale, winH / scale, 0.f, -1.f, 1.f);
   $(self->commands, pushVertexUniformData, 0, projection.f, sizeof(projection));
 
   $(renderPass, bindPipeline, self->pipeline);

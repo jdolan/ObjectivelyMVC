@@ -26,11 +26,51 @@
 
 #include "Window.h"
 
+/**
+ * @brief The window property that holds its content scale.
+ */
+#define MVC_CONTENT_SCALE "contentScale"
+
+void MVC_SetContentScale(SDL_Window *window, float scale) {
+
+  assert(scale > 0.f);
+
+  SDL_SetFloatProperty(SDL_GetWindowProperties(window), MVC_CONTENT_SCALE, scale);
+}
+
+float MVC_ContentScale(SDL_Window *window) {
+  return window ? SDL_GetFloatProperty(SDL_GetWindowProperties(window), MVC_CONTENT_SCALE, 1.f) : 1.f;
+}
+
+float MVC_PixelDensity(SDL_Window *window) {
+  return SDL_GetWindowPixelDensity(window) * MVC_ContentScale(window);
+}
+
+SDL_Size MVC_WindowSize(SDL_Window *window) {
+
+  int w = 0, h = 0;
+  SDL_GetWindowSize(window, &w, &h);
+
+  const float scale = MVC_ContentScale(window);
+
+  return MakeSize((int) SDL_roundf(w / scale), (int) SDL_roundf(h / scale));
+}
+
+SDL_Point MVC_MousePosition(SDL_Window *window) {
+
+  float x, y;
+  SDL_GetMouseState(&x, &y);
+
+  const float scale = MVC_ContentScale(window);
+
+  return MakePoint(x / scale, y / scale);
+}
+
 SDL_Rect MVC_TransformToWindow(SDL_Window *window, const SDL_Rect *rect) {
 
   assert(rect);
 
-  const float pixelDensity = SDL_GetWindowPixelDensity(window);
+  const float pixelDensity = MVC_PixelDensity(window);
 
   // SDL_gpu uses top-left origin (same as SDL), so no Y-flip is required.
   const float x = SDL_roundf(rect->x * pixelDensity);

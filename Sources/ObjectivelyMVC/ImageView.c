@@ -27,6 +27,7 @@
 #include "ImageAtlas.h"
 #include "ImageView.h"
 #include "Theme.h"
+#include "Window.h"
 
 const EnumName SDLGPUBlendFactorNames[] = MakeEnumNames(
   MakeEnumName(SDL_GPU_BLENDFACTOR_ZERO),
@@ -153,10 +154,10 @@ static void didMoveToWindow(View *self, SDL_Window *window) {
 
   Theme *theme = $$(Theme, theme, window);
   if (theme) {
-    Image *image = $(theme, image, name, SDL_GetWindowPixelDensity(window));
+    Image *image = $(theme, image, name, MVC_PixelDensity(window));
     $(this, setImage, image);
   } else {
-    Image *image = $$(Image, imageWithResourceName, name, SDL_GetWindowPixelDensity(window));
+    Image *image = $$(Image, imageWithResourceName, name, MVC_PixelDensity(window));
     $(this, setImage, image);
     release(image);
   }

@@ -26,6 +26,7 @@
 #include <Objectively/Array.h>
 
 #include "Select.h"
+#include "Window.h"
 
 #define _Class _Select
 
@@ -91,8 +92,7 @@ static void layoutSubviews(View *self) {
     View *menu = (View *) this->stackView;
     if ($(control, isHighlighted) && menu->window) {
 
-      int windowHeight;
-      SDL_GetWindowSize(menu->window, NULL, &windowHeight);
+      const int windowHeight = MVC_WindowSize(menu->window).h;
 
       const int bottom = menu->frame.y + menu->frame.h;
       if (bottom > windowHeight) {

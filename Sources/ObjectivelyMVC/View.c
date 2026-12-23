@@ -746,12 +746,9 @@ static bool didReceiveEvent(const View *self, const SDL_Event *event) {
       case SDL_EVENT_MOUSE_MOTION:
         point = MakePoint(event->motion.x, event->motion.y);
         break;
-      case SDL_EVENT_MOUSE_WHEEL: {
-        float mx, my;
-        SDL_GetMouseState(&mx, &my);
-        point = MakePoint(mx, my);
+      case SDL_EVENT_MOUSE_WHEEL:
+        point = MVC_MousePosition(self->window);
         break;
-      }
       default:
         return false;
     }
@@ -1335,9 +1332,7 @@ static bool matchesSelector(const View *self, const SimpleSelector *simpleSelect
           return $((Array *) self->superview->subviews, indexOfObject, (ident) self) & 1;
         }
       } else if (strcmp("hover", pattern) == 0) {
-        float mx, my;
-        SDL_GetMouseState(&mx, &my);
-        SDL_Point point = MakePoint(mx, my);
+        const SDL_Point point = MVC_MousePosition(self->window);
         return $(self, containsPoint, &point);
       }
       break;
@@ -1910,7 +1905,7 @@ static SDL_Size sizeThatFills(const View *self) {
   SDL_Size size;
 
   if (self->superview == NULL) {
-    SDL_GetWindowSize(self->window, &size.w, &size.h);
+    size = MVC_WindowSize(self->window);
   } else {
     size = $(self->superview, size);
   }
