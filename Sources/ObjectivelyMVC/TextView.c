@@ -179,7 +179,7 @@ static void render(View *self, Renderer *renderer) {
       { frame.x + w, frame.y + h }
     };
 
-    $(renderer, drawLine, points, &Colors.White);
+    $(renderer, drawLine, points, &this->text->color);
   }
 }
 
