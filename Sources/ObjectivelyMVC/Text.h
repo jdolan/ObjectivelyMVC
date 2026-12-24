@@ -158,6 +158,8 @@ struct Text {
 
   /**
    * @brief If true, wrap text along word boundaries to fit this Text's width.
+   * @details Set `max-width` to have a longer line wrap there, and the Text grow as tall as the
+   * wrapped lines. With no bound, it is as wide as its longest line.
    */
   bool lineWrap;
 

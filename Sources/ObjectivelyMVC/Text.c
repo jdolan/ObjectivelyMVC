@@ -799,10 +799,46 @@ static void renderDeviceWillReset(View *self) {
 }
 
 /**
+ * @return The size of this Text wrapped to the given width, in logical pixels: that width, and the
+ * height of its lines as `render` breaks them.
+ */
+static SDL_Size wrappedSize(const Text *self, int width) {
+
+  const Font *font = self->font;
+  const char *text = displayText(self);
+
+  SDL_Size size = MakeSize(width, 0);
+
+  if (font->bitmap.surface) {
+    $(font, sizeBitmapCharacters, text, width, iconsFor(self), NULL, &size.h);
+  } else {
+    char *layout = hasEscapes(text) ? MVC_LayoutText(font, text, self->color, iconsFor(self), NULL, NULL) : NULL;
+
+    int height = 0;
+    TTF_GetStringSizeWrapped(font->font, layout ?: text, 0, (int) (width * font->pixelDensity), NULL, &height);
+    size.h = ceilf(height / font->pixelDensity);
+
+    free(layout);
+  }
+
+  return size;
+}
+
+/**
  * @see View::sizeThatFits(View *)
  */
 static SDL_Size sizeThatFits(const View *self) {
-  return $((Text *) self, naturalSize);
+
+  const Text *this = (Text *) self;
+
+  const SDL_Size size = $(this, naturalSize);
+
+  // A wrapping Text wider than its max width breaks its lines there, and is as tall as they are
+  if (this->lineWrap && self->maxSize.w && size.w > self->maxSize.w) {
+    return wrappedSize(this, self->maxSize.w);
+  }
+
+  return size;
 }
 
 #pragma mark - Text

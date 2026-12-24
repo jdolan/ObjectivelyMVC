@@ -55,6 +55,39 @@ START_TEST(stripColorEscapes) {
 
 } END_TEST
 
+START_TEST(wrappedTextIsAsTallAsItsLines) {
+
+  Font *font = $$(Font, defaultFont);
+
+  const char *chars = "The quick brown fox jumps over the lazy dog, and then jumps back again for good measure.";
+  Text *text = $(alloc(Text), initWithText, chars, font);
+  View *view = (View *) text;
+
+  const SDL_Size natural = $(text, naturalSize);
+  ck_assert_int_gt(natural.w, 300);
+
+  // With no bound, or without wrapping, it is as wide as its line
+  text->lineWrap = true;
+  ck_assert_int_eq(natural.w, $(view, sizeThatFits).w);
+
+  view->maxSize.w = natural.w / 3;
+  text->lineWrap = false;
+  ck_assert_int_eq(natural.h, $(view, sizeThatFits).h);
+
+  // Bounded and wrapping, it takes the bound, and the height of three lines or more
+  text->lineWrap = true;
+  const SDL_Size wrapped = $(view, sizeThatFits);
+  ck_assert_int_eq(natural.w / 3, wrapped.w);
+  ck_assert_int_ge(wrapped.h, 3 * natural.h);
+
+  // A line that fits keeps its own width
+  view->maxSize.w = natural.w * 2;
+  ck_assert_int_eq(natural.w, $(view, sizeThatFits).w);
+
+  release(text);
+
+} END_TEST
+
 START_TEST(escapesDoNotAffectProportionalSize) {
 
   Font *font = $$(Font, defaultFont);
@@ -276,6 +309,7 @@ int main(int argc, char **argv) {
   tcase_add_test(tcase, hasColorEscapes);
   tcase_add_test(tcase, stripColorEscapes);
   tcase_add_test(tcase, escapesDoNotAffectProportionalSize);
+  tcase_add_test(tcase, wrappedTextIsAsTallAsItsLines);
   tcase_add_test(tcase, transformFollowsTextAndEscapes);
   tcase_add_test(tcase, emptyTextViewKeepsLineHeight);
 
