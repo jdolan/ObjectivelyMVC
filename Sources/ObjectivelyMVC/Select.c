@@ -185,8 +185,12 @@ static bool captureEvent(Control *self, const SDL_Event *event) {
     switch (event->key.key) {
 
       case SDLK_ESCAPE:
-        self->state &= ~ControlStateHighlighted;
-        return true;
+        // a closed Select has nothing to dismiss, and leaves the key to whatever it is shown in
+        if (self->state & ControlStateHighlighted) {
+          self->state &= ~ControlStateHighlighted;
+          return true;
+        }
+        break;
 
       case SDLK_RETURN:
       case SDLK_KP_ENTER:

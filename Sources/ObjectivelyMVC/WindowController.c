@@ -342,7 +342,9 @@ static bool respondToEvent(WindowController *self, const SDL_Event *windowEvent)
     case SDL_EVENT_TEXT_INPUT:
       if (keyResponder) {
         consumed = $(keyResponder, respondToEvent, event);
-      } else {
+      }
+      // a key that the focused View has no use for is its ViewController's, as when no View is focused
+      if (!consumed) {
         consumed = $(self->viewController, respondToEvent, event);
       }
       break;
