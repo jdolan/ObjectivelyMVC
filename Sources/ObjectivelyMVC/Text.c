@@ -665,7 +665,9 @@ static void render(View *self, Renderer *renderer) {
 
     const SDL_Rect frame = $(self, renderFrame);
 
-    const int wrapWidth = this->lineWrap ? frame.w : 0;
+    // Where every line fits, they break at their newlines alone, as naturalSize measures them. SDL_ttf counts a
+    // newline's own advance in its line's width, and so would break the widest line at exactly its own width.
+    const int wrapWidth = this->lineWrap && frame.w < $(this, naturalSize).w ? frame.w : 0;
 
     if (this->font->bitmap.surface) {
       $(this->font, renderBitmapCharacters, renderer, text, this->color, wrapWidth,
